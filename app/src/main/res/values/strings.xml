@@ -558,4 +558,6 @@
     <string name="exam_palette_btn">Palet</string>
     <string name="exam_flag_blank_btn">⚑ Boş Bırak / Bayrakla</string>
     <string name="exam_flagged_btn">⚑ İşaretlendi</string>
+    <string name="ad_loading">Reklam yükleniyor...</string>
+    <string name="ad_not_ready">Reklam şu an yüklenemedi, biraz sonra tekrar dene.</string>
 </resources>

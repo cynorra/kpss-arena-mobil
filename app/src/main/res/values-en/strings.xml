@@ -475,4 +475,6 @@
     <string name="notif_evening_start_title">No questions solved today</string>
     <string name="test_category_default">General</string>
     <string name="notif_evening_start_text">Even a short practice makes a difference. Get started.</string>
+    <string name="ad_loading">Loading the ad...</string>
+    <string name="ad_not_ready">The ad could not be loaded, please try again shortly.</string>
 </resources>

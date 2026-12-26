@@ -1,5 +1,6 @@
 package com.cynorra.kpssarena.presentation.common;
 
+import com.cynorra.kpssarena.R;
 import android.app.Activity;
 import android.content.Context;
 import android.util.DisplayMetrics;
@@ -29,6 +30,7 @@ public final class AdManager {
     public static final String REWARDED_AD_UNIT_ID = "ca-app-pub-4674211063760769/8916228065";
 
     private static long lastInterstitialShownTime = 0;
+    private static boolean rewardedInProgress = false;
     private static final long INTERSTITIAL_COOLDOWN_MS = 45 * 1000L; // 45s cooldown
 
     public interface OnRewardEarnedListener {
@@ -149,8 +151,10 @@ public final class AdManager {
      * Loads and shows a Rewarded Ad. When completed, invokes onRewardEarned.
      */
     public static void showRewardedAd(Activity activity, OnRewardEarnedListener listener) {
-        if (activity == null)
+        if (activity == null || rewardedInProgress)
             return;
+        rewardedInProgress = true;
+        toast(activity, R.string.ad_loading);
 
         RewardedAd.load(activity, REWARDED_AD_UNIT_ID,
                 new AdRequest.Builder().build(),
@@ -159,9 +163,16 @@ public final class AdManager {
                     public void onAdLoaded(@NonNull RewardedAd rewardedAd) {
                         rewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
                             @Override
+                            public void onAdDismissedFullScreenContent() {
+                                rewardedInProgress = false;
+                            }
+
+                            @Override
                             public void onAdFailedToShowFullScreenContent(
                                     @NonNull com.google.android.gms.ads.AdError adError) {
                                 Timber.w("Rewarded ad failed to show: %s", adError.getMessage());
+                                rewardedInProgress = false;
+                                toast(activity, R.string.ad_not_ready);
                             }
                         });
 
@@ -176,12 +187,13 @@ public final class AdManager {
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
                         Timber.w("Rewarded ad failed to load: %s", loadAdError.getMessage());
-                        // Fallback: If ad network fails to fill rewarded ad, grant reward anyway so
-                        // candidate is not penalized
-                        if (listener != null) {
-                            listener.onRewardEarned();
-                        }
+                        rewardedInProgress = false;
+                        toast(activity, R.string.ad_not_ready);
                     }
                 });
+    }
+
+    private static void toast(Activity activity, int message) {
+        android.widget.Toast.makeText(activity, message, android.widget.Toast.LENGTH_SHORT).show();
     }
 }
